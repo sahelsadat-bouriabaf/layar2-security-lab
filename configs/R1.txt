@@ -1,0 +1,29 @@
+! =============================================================
+! R1 - gateway and real DHCP server for VLAN 10 (Cisco 2911)
+! =============================================================
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+!
+ip dhcp excluded-address 192.168.10.1 192.168.10.99
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.10.1
+exit
+!
+interface GigabitEthernet0/0
+ description To SW1 Gi0/1
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+!
+! Alternative fix for ticket 03 (instead of disabling option 82 on SW1):
+! ip dhcp relay information trust-all
+!
+end
+write memory
+!
+! Verify: show ip dhcp binding, show ip dhcp pool
+! Debug (lab only): debug ip dhcp server packet / undebug all

@@ -1,0 +1,5 @@
+! TICKET 03 - fault: option 82 insertion back on (the IOS default)
+configure terminal
+ip dhcp snooping information option
+end
+! Then on the PCs: ipconfig /release and ipconfig /renew

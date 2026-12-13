@@ -1,0 +1,6 @@
+! TICKET 04 - fault: DAI enabled without an exception for the static printer
+configure terminal
+no ip arp inspection filter STATIC-HOSTS vlan 10
+end
+clear arp-cache
+! Then from PC-B: ping 192.168.10.50

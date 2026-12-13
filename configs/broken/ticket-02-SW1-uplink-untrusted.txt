@@ -1,0 +1,6 @@
+! TICKET 02 - fault: uplink to the real DHCP server is not trusted
+configure terminal
+interface GigabitEthernet0/1
+ no ip dhcp snooping trust
+end
+! Then on the PCs: ipconfig /release and ipconfig /renew

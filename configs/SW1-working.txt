@@ -1,0 +1,95 @@
+! =============================================================
+! SW1 - Northbridge Bologna branch - hardened access switch
+! FINAL WORKING CONFIGURATION (Catalyst 2960, IOS 15)
+! Port security, DHCP snooping, DAI, storm control, RA guard
+! Lab passwords only - change in any real network
+! =============================================================
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+enable secret LabOnly-Class123
+service password-encryption
+banner motd # Authorised access only #
+!
+! ---------- VLAN and management ----------
+vlan 10
+ name USERS
+exit
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.10.1
+!
+! ---------- Uplink to R1 (gateway + real DHCP server) ----------
+interface GigabitEthernet0/1
+ description Uplink to R1 G0/0 - TRUSTED
+ switchport mode access
+ switchport access vlan 10
+ ip dhcp snooping trust
+ ip arp inspection trust
+exit
+!
+! ---------- All user ports ----------
+interface range FastEthernet0/1 - 24
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ ip dhcp snooping limit rate 10
+ storm-control broadcast level 20.00
+ storm-control action trap
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+exit
+!
+! ---------- Port security on Fa0/5 (two devices via a hub) ----------
+interface FastEthernet0/5
+ description Desk 5 - PC-A1 + PC-A2 only
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+!
+! ---------- DHCP snooping ----------
+ip dhcp snooping
+ip dhcp snooping vlan 10
+! R1 is the DHCP server itself (not a relay): stop inserting option 82,
+! otherwise the IOS DHCP server drops the requests (see ticket 03)
+no ip dhcp snooping information option
+!
+! ---------- Dynamic ARP Inspection ----------
+! Static hosts have no DHCP binding: allow them with an ARP ACL (ticket 04)
+arp access-list STATIC-HOSTS
+ permit ip host 192.168.10.50 mac host 0011.2233.4450
+exit
+ip arp inspection filter STATIC-HOSTS vlan 10
+ip arp inspection vlan 10
+ip arp inspection validate src-mac dst-mac ip
+!
+! ---------- RA guard (IPv6) ----------
+ipv6 nd raguard policy HOSTS
+ device-role host
+exit
+interface range FastEthernet0/1 - 24
+ ipv6 nd raguard attach-policy HOSTS
+exit
+!
+! ---------- Optional: automatic err-disable recovery ----------
+! errdisable recovery cause psecure-violation
+! errdisable recovery interval 300
+!
+end
+write memory
+!
+! ---------- Verification ----------
+! show port-security
+! show port-security interface fa0/5
+! show port-security address
+! show ip dhcp snooping
+! show ip dhcp snooping binding
+! show ip arp inspection
+! show ip arp inspection statistics vlan 10
+! show storm-control broadcast
+! show interfaces status err-disabled

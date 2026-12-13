@@ -1,0 +1,5 @@
+! TICKET 05 - fault: DHCP snooping enabled globally but not on VLAN 10
+configure terminal
+no ip dhcp snooping vlan 10
+end
+! Then on PC-B: ipconfig /release and ipconfig /renew (repeat until the rogue server answers first)
