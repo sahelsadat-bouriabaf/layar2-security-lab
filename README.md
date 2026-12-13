@@ -103,9 +103,6 @@ screenshots/             evidence
 
 The configs are written for Catalyst switches running IOS 15. **Cisco Packet Tracer's 2960 doesn't support every feature** (RA guard in particular, and DAI support depends on the Packet Tracer version). I'll mark in the test results which features were verified in Packet Tracer, and which need Cisco Modeling Labs or real hardware.
 
-## What I learned
-
-_To be written after building the lab myself._
 
 ## Status
 
